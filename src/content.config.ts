@@ -32,7 +32,7 @@ const projects = defineCollection({
     // The title is a lowercase name (oscar-wallpaper): Neon Terminal's
     // uppercase headings leave it as written.
     keepCase: z.boolean().default(false),
-    // Listed on the home page, under the latest posts.
+    // Listed in the home page's projects rail.
     featured: z.boolean().default(false),
     draft,
   }),

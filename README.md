@@ -165,11 +165,11 @@ A project can have its own pages under its URL, as Themes does. Put them in `src
 
 ## The home page
 
-The home page ([`src/pages/index.astro`](src/pages/index.astro)) is one column, at the same 52rem width as every other page. It has three parts:
+The home page ([`src/pages/index.astro`](src/pages/index.astro)) opens straight on the content: the header already shows the site's name, so the page's `<h1>` is visually hidden. Below it are two columns: the three latest posts as cards on the left, and a **projects rail** ([`src/components/SideRail.astro`](src/components/SideRail.astro)) on the right. `/blog/` and `/projects/` are single lists at the normal reading width.
 
-1. **An intro.** The page's `<h1>` is a sentence saying who I am and what the site covers, set as a large lead in the body font rather than repeating the site name from the header. Neon Terminal shows a `$ whoami` prompt above it, from the `--intro-prompt` token; Tidewater shows nothing there.
-2. **Latest posts**, the three newest.
-3. **Projects**: the ones with `featured: true` in their front matter (today the two stack pages). If none are featured it lists the active ones, and if none are active, the finished ones under "Recently finished", so the section never disappears. They use the same cards and the same `projects()` helper from [`src/lib/content.ts`](src/lib/content.ts) as `/projects/`.
+The rail lists the projects with `featured: true` in their front matter (today the two stack pages). If none are featured it lists the active ones, and if none are active, the finished ones under "Recently finished", so the two-column layout never collapses. It uses the same `projects()` helper from [`src/lib/content.ts`](src/lib/content.ts) as `/projects/`.
+
+The page uses the same 52rem shell as every other page, with a 19rem rail. Below 60rem the rail drops under the posts and its cards go two-up; below 34rem they stack.
 
 ## Themes
 
@@ -247,7 +247,7 @@ These values are copied from the themes repo, not read from it. When a theme's t
 | `src/content.config.ts` | The fields each one allows |
 | `src/pages/` | Pages and routes: home, about, blog, projects, theme pages, oscar-wallpaper, 404, RSS, sitemap |
 | `src/layouts/BaseLayout.astro` | The page frame: head tags, header nav, footer |
-| `src/components/` | Cards, tags, status, Mermaid, the theme showcase |
+| `src/components/` | Cards, tags, status, Mermaid, the home page's projects rail, the theme showcase |
 | `src/lib/` | Content helpers, and the themes repo reader |
 | `src/styles/` | The site's tokens and styles, and code block styles |
 | `themes/` | The themes repo (submodule) |
