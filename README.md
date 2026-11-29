@@ -253,7 +253,6 @@ These values are copied from the themes repo, not read from it. When a theme's t
 | `themes/` | The themes repo (submodule) |
 | `scripts/privacy-check.mjs` | The privacy check |
 | `drafts/` | Posts in progress and outlines, never built (see [Drafts and outlines](#drafts-and-outlines)) |
-| `plans/` | Plans for the site, by status |
 
 ## Future work
 
