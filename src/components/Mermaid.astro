@@ -15,6 +15,7 @@
       const figure = document.createElement("figure");
       figure.className = "diagram";
       figure.dataset.source = code.textContent ?? "";
+      figure.innerHTML = '<p class="diagram__loading">Drawing the diagram…</p>';
       code.parentElement!.replaceWith(figure);
       return figure;
     });

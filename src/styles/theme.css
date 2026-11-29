@@ -31,7 +31,7 @@
 
   --font-heading: "Sora", system-ui, sans-serif;
   --font-body: "IBM Plex Sans", system-ui, sans-serif;
-  --font-label: "IBM Plex Mono", ui-monospace, monospace;
+  --font-label: "IBM Plex Sans", system-ui, sans-serif;  /* Tidewater: Plex Mono is for code only */
   --font-code: "IBM Plex Mono", ui-monospace, monospace;
   --body-size: 16px;
   --body-leading: 25px;
@@ -42,8 +42,8 @@
   --h3: 600 20px/26px var(--font-heading);
   --heading-case: none;
   --radius: 6px;              /* radius-input */
-  --measure: none;            /* max line length for long text */
-  --prose-leading: 25px;
+  --measure: 56ch;            /* max line length for long text: about 75 characters of Plex Sans */
+  --prose-leading: 27px;
 
   /* Components */
   --card-bg: #ffffff;
@@ -61,6 +61,13 @@
   --tag-case: none;
   --label-color: #4a6670;
   --label-prefix: "";
+  --label-font: 600 13px/20px var(--font-label);
+  --label-case: none;        /* Tidewater: sentence case, labels included */
+  --label-tracking: normal;
+  --chrome-case: none;       /* nav and the theme toggle */
+  --chrome-tracking: normal;
+  --more-arrow: none;        /* no arrow after "All posts" */
+  --intro-prompt: none;
   --nav-fg: #4a6670;
   --nav-current: #0b2530;
   --nav-current-prefix: "";
@@ -129,7 +136,7 @@
     --h2: 600 26px/31px var(--font-heading);
     --h2-tracking: 0;
     --h3: 600 18px/23px var(--font-heading);
-    --heading-case: uppercase;
+    --heading-case: none;     /* titles and headings keep their case (Neon Terminal, 2026-11-28) */
     --radius: 0;
     --measure: 68ch;          /* Neon Terminal reading pages */
     --prose-leading: 26px;
@@ -149,6 +156,13 @@
     --tag-case: lowercase;
     --label-color: #ff2bd6;   /* magenta: section labels */
     --label-prefix: "// ";
+    --label-font: 500 12px/16px var(--font-label);
+    --label-case: uppercase;
+    --label-tracking: 0.1em;
+    --chrome-case: uppercase;
+    --chrome-tracking: 0.04em;
+    --more-arrow: "\2192";
+    --intro-prompt: "$ whoami";
     --nav-fg: #6fa3ad;
     --nav-current: #00f0ff;
     --nav-current-prefix: "> ";
@@ -209,7 +223,7 @@
   --h2: 600 26px/31px var(--font-heading);
   --h2-tracking: 0;
   --h3: 600 18px/23px var(--font-heading);
-  --heading-case: uppercase;
+  --heading-case: none;
   --radius: 0;
   --measure: 68ch;
   --prose-leading: 26px;
@@ -229,6 +243,13 @@
   --tag-case: lowercase;
   --label-color: #ff2bd6;
   --label-prefix: "// ";
+  --label-font: 500 12px/16px var(--font-label);
+  --label-case: uppercase;
+  --label-tracking: 0.1em;
+  --chrome-case: uppercase;
+  --chrome-tracking: 0.04em;
+  --more-arrow: "\2192";
+  --intro-prompt: "$ whoami";
   --nav-fg: #6fa3ad;
   --nav-current: #00f0ff;
   --nav-current-prefix: "> ";
@@ -287,11 +308,6 @@ body {
 
 /* main.container, not main: .container's padding would otherwise win. */
 main.container { flex: 1; padding-top: 48px; padding-bottom: 64px; }
-
-/* Home page: the same width as every other page. The projects rail takes its
- * room from the posts column, so the posts run narrower here. */
-.container--wide { max-width: 52rem; }
-main.container--wide { padding-top: 48px; padding-bottom: 64px; }
 
 h1, h2, h3 {
   color: var(--heading);
@@ -363,8 +379,8 @@ button:focus-visible {
   padding: 0;
   list-style: none;
   font: 500 14px/20px var(--font-label);
-  letter-spacing: 0.04em;
-  text-transform: var(--heading-case);
+  letter-spacing: var(--chrome-tracking);
+  text-transform: var(--chrome-case);
 }
 .site-nav a { color: var(--nav-fg); text-decoration: none; }
 .site-nav a:hover { color: var(--link); }
@@ -375,9 +391,9 @@ button:focus-visible {
 .theme-toggle {
   margin-left: auto;
   padding: 6px 12px;
-  font: 500 12px/16px var(--font-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 500 13px/16px var(--font-label);
+  letter-spacing: var(--chrome-tracking);
+  text-transform: var(--chrome-case);
   color: var(--link);
   background: var(--surface);
   border: 1.5px solid var(--border);
@@ -404,9 +420,9 @@ button:focus-visible {
 .section-label {
   display: block;
   margin: 48px 0 16px;
-  font: 500 12px/16px var(--font-label);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: var(--label-font);
+  letter-spacing: var(--label-tracking);
+  text-transform: var(--label-case);
   color: var(--label-color);
 }
 .section-label::before { content: var(--label-prefix); }
@@ -463,7 +479,7 @@ button:focus-visible {
 :root[data-theme="dark"] .tag { padding: 0; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tag { padding: 0; } }
 
-.status { font: 500 13px/20px var(--font-label); text-transform: var(--status-case); letter-spacing: 0.04em; }
+.status { font: 500 13px/20px var(--font-label); text-transform: var(--status-case); letter-spacing: var(--chrome-tracking); }
 .status::before { content: var(--status-dot) var(--status-open); }
 .status::after { content: var(--status-close); }
 .status--active { color: var(--status-active); }
@@ -472,58 +488,34 @@ button:focus-visible {
 /* "Updated <date>" beside a project's status. */
 .updated { font: 13px/20px var(--font-label); color: var(--fg-muted); white-space: nowrap; }
 
-/* ---- Side rail (home page only) ---- */
-/* Posts in the main column, projects in a rail to their right. Below 60rem
- * there is no room for two columns, so the rail drops under the posts and the
- * cards go two-up to keep it from running long. */
-.home {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 17rem;
-  gap: 48px;
-  align-items: start;
-  margin-top: 8px;
+/* ---- Home page intro ---- */
+/* The home page's h1 is a sentence about who this is, set as a large lead in
+ * the body font rather than a display title. Neon Terminal puts a `$ whoami`
+ * prompt above it (--intro-prompt); Tidewater shows none. */
+.intro {
+  max-width: 34em;
+  margin: 0 0 56px;
+  font: 400 22px/32px var(--font-body);
+  letter-spacing: normal;
+  text-transform: none;
+  text-shadow: none;
+  color: var(--heading);
 }
-/* The rail's own section label sets its top margin; the list's label must line
- * up with it, so both lose the extra space the first-child rule would keep. */
-.home__main > .section-label,
-.rail > .section-label,
-.post-list > .section-label { margin-top: 0; }
-/* The blog's list starts where the home page's posts column does. */
-.post-list { margin-top: 8px; }
+.intro::before {
+  content: var(--intro-prompt);
+  display: block;
+  margin-bottom: 8px;
+  font: 500 14px/20px var(--font-label);
+  color: var(--fg-muted);
+}
 
-.rail__list { margin: 0; padding: 0; list-style: none; }
-.rail__item {
-  /* The whole card is the tap target (the title link's ::after covers it), so
-   * a minimum here satisfies WCAG 2.5.8 without touching the link itself. */
-  /* The containing block for the title link's ::after, so the whole card
-   * (summary and status too) is clickable, as with .card. */
-  position: relative;
-  min-height: 24px;
-  padding: 12px 16px;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--card-radius);
-  box-shadow: var(--card-shadow);
-  transition: border-color 120ms, box-shadow 120ms;
-}
-.rail__item + .rail__item { margin-top: 12px; }
-.rail__item:hover { border-color: var(--card-border-hover); box-shadow: var(--card-shadow-hover); }
-.rail__item:focus-within { border-color: var(--card-border-hover); }
-.rail__title {
-  margin: 0 0 4px;
-  font: var(--h3);
-  text-transform: var(--heading-case);
-}
-.rail__title a { color: var(--heading); text-decoration: none; }
-/* The whole card is clickable through the title link's ::after. */
-.rail__title a::after { content: ""; position: absolute; inset: 0; }
-.rail__title a:focus-visible { outline: none; box-shadow: none; }
-.rail__summary { margin: 0 0 8px; font-size: 14px; line-height: 21px; color: var(--fg-muted); }
-.rail__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.rail__more { margin: 16px 0 0; }
+/* Space between the home page's posts and projects. Each section's label is
+ * its first child, so the label's own top margin is zero there. */
+.home-section + .home-section { margin-top: 56px; }
 
-/* "All posts" / "All projects": a small label-style link with an arrow,
-   forward (→) under a list, back (←) at the foot of a post or project. */
+/* "All posts" / "All projects": a small label-style link. Neon Terminal adds a
+   forward arrow (→, --more-arrow) under a list; both themes show a back
+   arrow (←) at the foot of a post or project. */
 .more { margin: 24px 0 0; }
 .more-link {
   display: inline-flex;
@@ -534,7 +526,7 @@ button:focus-visible {
   letter-spacing: 0.02em;
   text-decoration: none;
 }
-.more-link::after { content: "\2192"; transition: transform 0.15s ease; }
+.more-link::after { content: var(--more-arrow); transition: transform 0.15s ease; }
 .more-link--back::after { content: none; }
 .more-link--back::before { content: "\2190"; transition: transform 0.15s ease; }
 .more-link:hover { text-decoration: underline; }
@@ -544,14 +536,6 @@ button:focus-visible {
   .more-link::after, .more-link::before { transition: none; }
 }
 
-@media (max-width: 60rem) {
-  .home { grid-template-columns: 1fr; gap: 40px; }
-  .rail__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .rail__item + .rail__item { margin-top: 0; }
-}
-@media (max-width: 34rem) {
-  .rail__list { grid-template-columns: 1fr; }
-}
 
 /* ---- Empty state ---- */
 .empty {
@@ -562,12 +546,13 @@ button:focus-visible {
 }
 
 /* ---- Article header ---- */
-/* A project's links, under its summary: one centered row, not a bulleted
-   list, with the GitHub repo link centered on a line of its own below. */
+/* A project's links, under its summary: one row, not a bulleted list, with
+   the GitHub repo link on a line of its own below. Left-aligned like the text
+   above it. Also used for the About page's LinkedIn and GitHub links. */
 .project-links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px 24px;
   padding: 0;
   margin: 0 0 32px;
@@ -575,7 +560,7 @@ button:focus-visible {
   font-family: var(--font-label);
   font-size: 14px;
 }
-.project-links__repo { flex-basis: 100%; text-align: center; }
+.project-links__repo { flex-basis: 100%; }
 /* The repo link: GitHub's mark, then "owner/name". */
 .repo-link {
   display: inline-flex;
@@ -618,6 +603,6 @@ button:focus-visible {
 .prose th, .prose td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
 .prose th { font-family: var(--font-label); font-weight: 500; color: var(--fg-muted); }
 
-/* Lowercase names and code keep their case inside uppercase headings (Neon Terminal).
+/* Lowercase names and code keep their case inside uppercase text (Neon Terminal).
  * Last in the file so it wins over .site-name and .card__title, which set the case too. */
 .keep-case, h1 code, h2 code, h3 code { text-transform: none; }

@@ -1,34 +1,66 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Card from "../components/Card.astro";
-import SideRail from "../components/SideRail.astro";
-import { formatDate, posts } from "../lib/content";
+import Status from "../components/Status.astro";
+import Updated from "../components/Updated.astro";
+import { formatDate, posts, projects } from "../lib/content";
 
 const latest = (await posts()).slice(0, 3);
+
+// Projects with `featured: true`. If none are featured, the active ones, and
+// if none are active, the finished ones, so the section never disappears.
+const allProjects = await projects();
+const featured = allProjects.filter((p) => p.data.featured);
+const active = allProjects.filter((p) => p.data.status === "active");
+const shown = featured.length > 0 ? featured : active.length > 0 ? active : allProjects;
+const projectsHeading = featured.length > 0 || active.length > 0 ? "Projects" : "Recently finished";
 ---
 
-<BaseLayout title="baron-hines" wide>
-  <h1 class="keep-case">baron-hines</h1>
+<BaseLayout title="baron-hines">
+  {/* The page title is who this is, not the site name the header already shows.
+      Neon Terminal draws it as the answer to a `$ whoami` prompt (--intro-prompt). */}
+  <h1 class="intro">
+    I'm Baron Hines, a software developer in Fargo. Here I write about the AI and coding stacks I run on a server at
+    home.
+  </h1>
 
-  <div class="home">
-    <div class="home__main">
-      <h2 class="section-label">Latest posts</h2>
-      {
-        latest.length > 0 ? (
-          <ul class="cards">
-            {latest.map((post) => (
-              <Card href={`/blog/${post.id}/`} title={post.data.title} summary={post.data.summary}>
-                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-              </Card>
-            ))}
-          </ul>
-        ) : (
-          <p class="empty">No posts yet.</p>
-        )
-      }
-      {latest.length > 0 && <p class="more"><a class="more-link" href="/blog/">All posts</a></p>}
-    </div>
+  <section class="home-section" aria-labelledby="posts-heading">
+    <h2 class="section-label" id="posts-heading">Latest posts</h2>
+    {
+      latest.length > 0 ? (
+        <ul class="cards">
+          {latest.map((post) => (
+            <Card href={`/blog/${post.id}/`} title={post.data.title} summary={post.data.summary}>
+              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+            </Card>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty">No posts yet.</p>
+      )
+    }
+    {latest.length > 0 && <p class="more"><a class="more-link" href="/blog/">All posts</a></p>}
+  </section>
 
-    <SideRail />
-  </div>
+  {
+    shown.length > 0 && (
+      <section class="home-section" aria-labelledby="projects-heading">
+        <h2 class="section-label" id="projects-heading">{projectsHeading}</h2>
+        <ul class="cards">
+          {shown.map((project) => (
+            <Card
+              href={`/projects/${project.id}/`}
+              title={project.data.title}
+              summary={project.data.summary}
+              keepCase={project.data.keepCase}
+            >
+              <Status status={project.data.status} />
+              <Updated id={project.id} />
+            </Card>
+          ))}
+        </ul>
+        <p class="more"><a class="more-link" href="/projects/">All projects</a></p>
+      </section>
+    )
+  }
 </BaseLayout>
