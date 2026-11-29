@@ -1,0 +1,41 @@
+---
+// The projects rail beside the posts on the home page: a heading, a short
+// stack of link cards, and a link on to /projects/. It is the only page with a
+// rail, so the home page shows both sections while /blog/ and /projects/ stay
+// single lists.
+import Status from "./Status.astro";
+import Updated from "./Updated.astro";
+import { projects } from "../lib/content";
+
+// Projects with `featured: true`. If none are featured, the active ones, and
+// if none are active, the finished ones, so the rail never disappears and the
+// layout never collapses.
+const allProjects = await projects();
+const featured = allProjects.filter((p) => p.data.featured);
+const active = allProjects.filter((p) => p.data.status === "active");
+const items = featured.length > 0 ? featured : active.length > 0 ? active : allProjects;
+const heading = featured.length > 0 || active.length > 0 ? "Projects" : "Recently finished";
+---
+
+{
+  items.length > 0 && (
+    <aside class="rail" aria-labelledby="rail-heading">
+      <h2 class="section-label" id="rail-heading">{heading}</h2>
+      <ul class="rail__list">
+        {items.map((project) => (
+          <li class="rail__item">
+            <h3 class:list={["rail__title", { "keep-case": project.data.keepCase }]}>
+              <a href={`/projects/${project.id}/`}>{project.data.title}</a>
+            </h3>
+            <p class="rail__summary">{project.data.summary}</p>
+            <div class="rail__meta">
+              <Status status={project.data.status} />
+              <Updated id={project.id} />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="rail__more"><a class="more-link" href="/projects/">All projects</a></p>
+    </aside>
+  )
+}

@@ -67,7 +67,6 @@
   --chrome-case: none;       /* nav and the theme toggle */
   --chrome-tracking: normal;
   --more-arrow: none;        /* no arrow after "All posts" */
-  --intro-prompt: none;
   --nav-fg: #4a6670;
   --nav-current: #0b2530;
   --nav-current-prefix: "";
@@ -162,7 +161,6 @@
     --chrome-case: uppercase;
     --chrome-tracking: 0.04em;
     --more-arrow: "\2192";
-    --intro-prompt: "$ whoami";
     --nav-fg: #6fa3ad;
     --nav-current: #00f0ff;
     --nav-current-prefix: "> ";
@@ -249,7 +247,6 @@
   --chrome-case: uppercase;
   --chrome-tracking: 0.04em;
   --more-arrow: "\2192";
-  --intro-prompt: "$ whoami";
   --nav-fg: #6fa3ad;
   --nav-current: #00f0ff;
   --nav-current-prefix: "> ";
@@ -488,30 +485,71 @@ button:focus-visible {
 /* "Updated <date>" beside a project's status. */
 .updated { font: 13px/20px var(--font-label); color: var(--fg-muted); white-space: nowrap; }
 
-/* ---- Home page intro ---- */
-/* The home page's h1 is a sentence about who this is, set as a large lead in
- * the body font rather than a display title. Neon Terminal puts a `$ whoami`
- * prompt above it (--intro-prompt); Tidewater shows none. */
-.intro {
-  max-width: 34em;
-  margin: 0 0 56px;
-  font: 400 22px/32px var(--font-body);
-  letter-spacing: normal;
-  text-transform: none;
-  text-shadow: none;
-  color: var(--heading);
+/* ---- Home page: posts, with the projects rail beside them ---- */
+/* Posts in the main column, projects in a 19rem rail to their right, inside
+ * the same 52rem shell as every other page so the header doesn't shift. Below
+ * 60rem there is no room for two columns, so the rail drops under the posts
+ * and its cards go two-up to keep it from running long. */
+
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 40px;
+  align-items: start;
 }
-.intro::before {
-  content: var(--intro-prompt);
-  display: block;
-  margin-bottom: 8px;
-  font: 500 14px/20px var(--font-label);
-  color: var(--fg-muted);
+/* Both columns' labels line up at the top. */
+.home__main > .section-label,
+.rail > .section-label { margin-top: 0; }
+
+.rail__list { margin: 0; padding: 0; list-style: none; }
+.rail__item {
+  /* The containing block for the title link's ::after, so the whole card
+   * (summary and status too) is clickable, as with .card. */
+  position: relative;
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  transition: border-color 120ms, box-shadow 120ms;
+}
+.rail__item + .rail__item { margin-top: 12px; }
+.rail__item:hover { border-color: var(--card-border-hover); box-shadow: var(--card-shadow-hover); }
+.rail__item:focus-within { border-color: var(--card-border-hover); }
+.rail__title {
+  margin: 0 0 6px;
+  font: var(--h3);
+  text-transform: var(--heading-case);
+}
+.rail__title a { color: var(--heading); text-decoration: none; }
+/* The whole card is clickable through the title link's ::after. */
+.rail__title a::after { content: ""; position: absolute; inset: 0; }
+.rail__title a:focus-visible { outline: none; box-shadow: none; }
+.rail__summary { margin: 0 0 10px; font-size: 15px; line-height: 23px; color: var(--fg-muted); }
+.rail__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.rail__more { margin: 24px 0 0; }
+
+@media (max-width: 60rem) {
+  .home { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .rail__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .rail__item + .rail__item { margin-top: 0; }
+}
+@media (max-width: 34rem) {
+  .rail__list { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Space between the home page's posts and projects. Each section's label is
- * its first child, so the label's own top margin is zero there. */
-.home-section + .home-section { margin-top: 56px; }
+/* Text only screen readers hear, such as the home page's h1. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 
 /* "All posts" / "All projects": a small label-style link. Neon Terminal adds a
    forward arrow (→, --more-arrow) under a list; both themes show a back
