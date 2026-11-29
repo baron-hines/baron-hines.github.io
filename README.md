@@ -8,7 +8,7 @@ The source of https://baron-hines.github.io/: a blog and a list of projects, bui
 - [How a change goes live](#how-a-change-goes-live)
 - [Blog posts](#blog-posts)
 - [Projects](#projects)
-- [The side rail](#the-side-rail)
+- [The home page](#the-home-page)
 - [Themes](#themes)
 - [Other pages](#other-pages)
 - [The site's own look](#the-sites-own-look)
@@ -140,7 +140,7 @@ The write-up, in Markdown.
 | `summary` | yes | Shown on the card and in link previews. |
 | `status` | yes | `active`, `paused` or `done`. The list is sorted in that order. Shown as "● Active" in light mode and `[ACTIVE]` in dark. |
 | *(last updated)* | | Not a field. Each project shows "Updated <date>" from the newest commit that touched its `.md` (or its `.svg` drawing), so a change shows once it's committed. |
-| `featured` | no | `true` lists the project in the home page's [side rail](#the-side-rail). Every project is on `/projects/` either way. |
+| `featured` | no | `true` lists the project on the [home page](#the-home-page). Every project is on `/projects/` either way. |
 | `keepCase` | no | `true` when the title is a lowercase name (`oscar-wallpaper`), so Neon Terminal's uppercase headings leave it as written. |
 | `repo` | no | **Public repos only.** Adds a "Source on GitHub" link. Leave it out for a private repo. |
 | `links` | no | Extra links, each with a `label` and an `href`. |
@@ -163,13 +163,13 @@ git grep -n "projects/my-tool/"
 
 A project can have its own pages under its URL, as Themes does. Put them in `src/pages/projects/<project>/…`, and add their URLs to the sitemap (see [Other pages](#other-pages)).
 
-## The side rail
+## The home page
 
-Only the home page has a **side rail** ([`src/components/SideRail.astro`](src/components/SideRail.astro)): the latest posts on the left, projects on the right, so the front page shows both sections. `/blog/` and `/projects/` are single lists at the normal reading width.
+The home page ([`src/pages/index.astro`](src/pages/index.astro)) is one column, at the same 52rem width as every other page. It has three parts:
 
-The rail lists the projects with `featured: true` in their front matter (today the two stack pages). If none are featured it lists the active ones, and if none are active, the finished ones under "Recently finished", so the two-column layout never collapses. It uses the same `projects()` helper from [`src/lib/content.ts`](src/lib/content.ts) as `/projects/`.
-
-Every page uses the same 52rem shell (`.container`). The home page also passes `wide` to `BaseLayout`, which sets `.container--wide` to the same width, so the rail's room comes from the posts column. Below 60rem the rail drops under the posts and its cards go two-up; below 34rem they stack.
+1. **An intro.** The page's `<h1>` is a sentence saying who I am and what the site covers, set as a large lead in the body font rather than repeating the site name from the header. Neon Terminal shows a `$ whoami` prompt above it, from the `--intro-prompt` token; Tidewater shows nothing there.
+2. **Latest posts**, the three newest.
+3. **Projects**: the ones with `featured: true` in their front matter (today the two stack pages). If none are featured it lists the active ones, and if none are active, the finished ones under "Recently finished", so the section never disappears. They use the same cards and the same `projects()` helper from [`src/lib/content.ts`](src/lib/content.ts) as `/projects/`.
 
 ## Themes
 
@@ -247,7 +247,7 @@ These values are copied from the themes repo, not read from it. When a theme's t
 | `src/content.config.ts` | The fields each one allows |
 | `src/pages/` | Pages and routes: home, about, blog, projects, theme pages, oscar-wallpaper, 404, RSS, sitemap |
 | `src/layouts/BaseLayout.astro` | The page frame: head tags, header nav, footer |
-| `src/components/` | Cards, tags, status, Mermaid, the home page's side rail, the theme showcase |
+| `src/components/` | Cards, tags, status, Mermaid, the theme showcase |
 | `src/lib/` | Content helpers, and the themes repo reader |
 | `src/styles/` | The site's tokens and styles, and code block styles |
 | `themes/` | The themes repo (submodule) |

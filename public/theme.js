@@ -20,7 +20,8 @@
 
   function label(button) {
     var next = current() === "dark" ? "light" : "dark";
-    button.textContent = next;
+    // Sentence case; Neon Terminal uppercases it in CSS (--chrome-case).
+    button.textContent = next === "dark" ? "Dark" : "Light";
     button.setAttribute("aria-label", "Switch to " + next + " mode");
   }
 

@@ -43,6 +43,14 @@ pre:has(> code.language-mermaid) {
   border-radius: var(--card-radius);
 }
 .diagram svg { max-width: 100%; height: auto; }
+/* Shown while Mermaid loads and draws, so the reader sees what the space is
+   for instead of an empty box. min-height keeps the jump small when it lands. */
+.diagram:not(:has(svg)) {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+}
+.diagram__loading { margin: 0; font: 13px/20px var(--font-label); color: var(--fg-muted); }
 
 /* Hand-drawn SVG illustrations: an .svg file next to the Markdown, inlined
    into <figure class="diagram illustration"> at build time by
