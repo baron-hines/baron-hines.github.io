@@ -18,7 +18,7 @@ Everything an AI agent puts on GitHub says that an agent made it, and with which
 **PR descriptions and comments** (issue comments, PR comments, review comments) end with one footer line:
 
 ```
-🤖 Generated with <agent> · <model>
+· Generated with <agent> · <model> ·
 ```
 
 - **`<agent>`**: the tool doing the work, as a link if it has a page: OpenHands, opencode, Codex, Claude Code, and so on.
