@@ -141,7 +141,7 @@ The write-up, in Markdown.
 | `status` | yes | `active`, `paused` or `done`. The list is sorted in that order. Shown as "● Active" in light mode and `[ACTIVE]` in dark. |
 | *(last updated)* | | Not a field. Each project shows "Updated <date>" from the newest commit that touched its `.md` (or its `.svg` drawing), so a change shows once it's committed. |
 | `featured` | no | `true` lists the project on the [home page](#the-home-page). Every project is on `/projects/` either way. |
-| `keepCase` | no | `true` when the title is a lowercase name (`oscar-wallpaper`), so Neon Terminal's uppercase headings leave it as written. |
+| `keepCase` | no | `true` when the title is a lowercase name (`chromecast-wallpaper`), so Neon Terminal's uppercase headings leave it as written. |
 | `repo` | no | **Public repos only.** Adds a "Source on GitHub" link. Leave it out for a private repo. |
 | `links` | no | Extra links, each with a `label` and an `href`. |
 | `tags` | no | |
@@ -235,7 +235,7 @@ These values are copied from the themes repo, not read from it. When a theme's t
 
 ## Rules that protect the site
 
-- **The oscar-wallpaper URLs never move.** `/oscar-wallpaper/` and `/oscar-wallpaper/privacy.html` are the homepage and privacy policy on the oscar-wallpaper app's Google sign-in consent screen. If either one moves, the published app goes out of compliance. `build.format: 'preserve'` keeps them exact, and the project page at `/projects/oscar-wallpaper/` links to them.
+- **The `/oscar-wallpaper/` URLs never move.** `/oscar-wallpaper/` and `/oscar-wallpaper/privacy.html` are the homepage and privacy policy on chromecast-wallpaper's Google sign-in consent screen. If either one moves, the published app goes out of compliance. `build.format: 'preserve'` keeps them exact, and the project page at `/projects/chromecast-wallpaper/` links to them. Only the pages' text says chromecast-wallpaper; the paths keep the old name until the rename pass.
 - **No private details.** `npm run privacy-check` fails the build on a private IPv4 address, an email address or a token prefix (`ghp_`, `github_pat_`, `sk-`). It can't catch names, so when writing about the home setup, also leave out hostnames, ports, domains, account and project IDs, and file paths.
 - **Repo links only for public repos.**
 
@@ -245,7 +245,7 @@ These values are copied from the themes repo, not read from it. When a theme's t
 |---|---|
 | `src/content/blog/`, `src/content/projects/` | Posts and projects, one Markdown file each |
 | `src/content.config.ts` | The fields each one allows |
-| `src/pages/` | Pages and routes: home, about, blog, projects, theme pages, oscar-wallpaper, 404, RSS, sitemap |
+| `src/pages/` | Pages and routes: home, about, blog, projects, theme pages, the `/oscar-wallpaper/` consent pages, 404, RSS, sitemap |
 | `src/layouts/BaseLayout.astro` | The page frame: head tags, header nav, footer |
 | `src/components/` | Cards, tags, status, Mermaid, the home page's projects rail, the theme showcase |
 | `src/lib/` | Content helpers, and the themes repo reader |
