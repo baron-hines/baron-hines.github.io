@@ -17,7 +17,7 @@ The pieces:
 | Piece | What it does here |
 |---|---|
 | **Claude Code** | Writes the code, as the desktop app's Code tab or the `claude` command in a terminal |
-| **[Kanzo](https://github.com/emanuele-em/kanzo)** | The kanban board for every project. People and agents both use it, the agents over MCP. |
+| **[Kanzo](https://github.com/emanuele-em/kanzo)** | The kanban board for all the work. People and agents both use it, the agents over MCP. |
 | **[Forgejo](https://forgejo.org/)** | Runs CI on copies of the GitHub repos, reports the results on the PR, and deploys on merge |
 | **The coding agent** | Turns a labelled GitHub issue into a draft PR, and asks me questions in Discord through n8n |
 | **[Tailscale](https://tailscale.com/)** | Connects my machines, and opens the few doors the internet needs |
@@ -30,7 +30,7 @@ Every change follows the same path.
 flowchart TB
   subgraph write ["Write"]
     direction LR
-    plan["Plan<br/>in the repo"] --> cards["Cards<br/>on Kanzo"] --> session["Claude Code<br/>session"] --> pr["PR on GitHub"]
+    plan["Plan<br/>in the docs repo"] --> cards["Cards<br/>on Kanzo"] --> session["Claude Code<br/>session"] --> pr["PR on GitHub"]
   end
   subgraph ship ["Ship"]
     direction LR
@@ -39,7 +39,7 @@ flowchart TB
   write --> ship
 ```
 
-1. **A plan.** Anything bigger than a quick fix starts as a plan file in the repo it changes, `plans/<topic>-plan.md`. A plan has a goal, numbered decisions with dates and reasons, and phases, each with a "done when" line. I write plans with Claude Code and review them like any other change.
+1. **A plan.** Anything bigger than a quick fix starts as a plan file in my docs repo, whichever repos it changes. That repo builds a docs site the home server serves, and a plan's file moves between folders as it goes from planning to executing to completed. A plan has a goal, numbered decisions with dates and reasons, and phases, each with a "done when" line. I write plans with Claude Code and review them like any other change.
 2. **Cards.** Filing the plan's cards on Kanzo is Phase 0, before any building starts. Each phase gets one card, tagged with the plan, and `waits_on` links set the order.
 3. **A session.** I start a Claude Code session on a card. It moves the card to *doing*, works in its own git worktree on its own branch, and comments on the card as it goes.
 4. **A PR.** The session pushes and opens a PR, and puts the PR's link on the card. Every commit and PR says which model wrote it.
@@ -142,9 +142,9 @@ sequenceDiagram
   Me->>K: Move to done
 ```
 
-- **One board, every project.** Each repo is a project on the board, and a card is named like `site#12`. Tags say which plan a card belongs to (`plan:<topic>`) and which features it touches (`feature:<slug>`), so one filter lists everything for a plan across every project.
+- **One board, a project per feature.** A feature is something I use all this for, named by what it does for me, like `get-media` or `track-work`. The list of features lives in the docs repo, and each one is a project on the board, so a card is named like `personal-site#12`. New ideas wait in an `ideas` project until they belong to a feature. Tags say which plan a card belongs to (`plan:<topic>`) and which other features it touches (`feature:<slug>`), so one filter lists everything for a plan across every project.
 - **Agents keep it current.** The MCP server tells every agent that connects to move a card to *doing* when it starts, comment on what it did, add the URL of any PR it opens, and move the card to *review* when it finishes or gets stuck. *Done* is mine, and so are cards marked for a person. I don't have to remind a session to do any of it.
-- **The cards are the plan's status.** Where a plan stands is on its cards, not in the repo. Each plan still has a checklist of what was checked, and the two move together: ticking an item means moving its card in the same change.
+- **The cards are the plan's status.** Where a plan stands is on its cards, not in its file. Each plan still has a checklist of what was checked, and the two move together: ticking an item means moving its card in the same change.
 - **No logins, so no Funnel.** Kanzo has no accounts. It's open to my own network and the tailnet, and is never published through Funnel.
 - **Backed up as readable pages.** Every 15 minutes, a Forgejo workflow takes a consistent copy of the board's SQLite database. If anything changed, it renders the board as linked Markdown pages and commits them to a private repo, which GitHub shows as a board you can click through. A board nobody touched makes no commit.
 
