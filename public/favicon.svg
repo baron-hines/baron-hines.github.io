@@ -1,13 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <style>
-    /* The icon follows the OS setting only: a favicon is a separate document
-     * and can't see the site's data-theme attribute or its localStorage choice
-     * (see src/styles/theme.css for the same limitation). */
-    .a { stroke: #0E7490; }
-    @media (prefers-color-scheme: dark) {
-      .a { stroke: #00F0FF; }
-    }
-  </style>
-  <rect x="4.5" y="4.5" width="23" height="23" rx="5" fill="none" class="a" stroke-width="2"/>
-  <path class="a" d="M12 10.5v11M12 16h8M20 10.5v11" fill="none" stroke-width="2.6" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The site's icon: its H mark in a shield, matching the home network's icons (a cyan outline,
+       a white fill, dark marks), in a shape none of them has. The white fill keeps the H visible
+       on dark tab bars, so it doesn't switch with prefers-color-scheme. -->
+  <path d="M32 5.5 53.5 13v17.5c0 13.5-9.5 23-21.5 28-12-5-21.5-14.5-21.5-28V13Z"
+        fill="#ffffff" stroke="#2bd4ef" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="M23.5 20v22M40.5 20v22M23.5 31h17" fill="none" stroke="#111418" stroke-width="6"
+        stroke-linecap="round"/>
 </svg>

@@ -362,7 +362,7 @@ button:focus-visible {
   text-transform: var(--heading-case);
 }
 .site-name:hover { color: var(--link-hover); }
-/* The H-in-a-box mark from favicon.svg, in the link color so it follows the theme. */
+/* The site's H-in-a-box mark, in the link color so it follows the theme (favicon.svg draws the H in a shield, in the home network's icon style). */
 .site-mark { flex: none; width: 24px; height: 24px; }
 .site-mark rect, .site-mark path { stroke: var(--link); fill: none; }
 .site-mark rect { stroke-width: 2; }
