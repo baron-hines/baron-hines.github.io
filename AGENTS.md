@@ -37,6 +37,7 @@ Use the tool's own no-reply address if it has one; otherwise the address the com
 ## Docs
 
 - The docs site, on the owner's home network, is the source of truth for what each feature and component is and how to use it. This repo's docs say how to build its code and link there for the rest.
+- **Read the docs as Markdown, never in a browser.** With a checkout of the docs repo on this machine (usually beside this one), `git fetch` there, then search `main` with `git grep -n <words> origin/main -- docs`. Without one, `curl` the docs site's `/llms.txt`, which has one line for each page with its Markdown address.
 - A change to this repo's docs and to the matching page on the docs site go together: the same go, with a pull request in each repo opened at the same time.
 - Features, suites and components use their slugs from the docs repo's registry. Don't invent new ones here.
 - New docs and plans start from the docs repo's templates.
