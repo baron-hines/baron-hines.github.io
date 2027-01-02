@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="ill" viewBox="0 0 720 518" width="720" height="518" role="img" aria-labelledby="lcs-title lcs-desc">
 <title id="lcs-title">The coding stack at a glance</title>
-<desc id="lcs-desc">My PC runs Claude Code, as the desktop app and in a terminal. It talks to Anthropic for the model, to GitHub to push and open PRs, and to the Kanzo board over MCP. Started with cloud-code, the terminal version gets its model from the LiteLLM gateway instead, which calls Vertex AI. An always-on mini PC runs the Claude Code hub, which I reach from my phone through Anthropic, and which works in Coder workspaces on the home server over SSH. On the home server, Forgejo gets GitHub's webhooks through Tailscale Funnel, runs the checks, reports them back to GitHub, and deploys the Docker stacks. All three machines are on one tailnet.</desc>
+<desc id="lcs-desc">My PC runs Claude Code, as the desktop app and in a terminal. It talks to Anthropic for the model, to GitHub to push and open PRs, and to the Kanzo board over MCP. Started with cloud-code, the terminal version gets its model from the LiteLLM gateway instead, which calls Vertex AI. That route is paused for now. An always-on mini PC runs the Claude Code hub, which I reach from my phone through Anthropic, and which works in Coder workspaces on the home server over SSH. On the home server, Forgejo gets GitHub's webhooks through Tailscale Funnel, runs the checks, reports them back to GitHub, and deploys the Docker stacks. All three machines are on one tailnet.</desc>
 <style>
 svg.ill { font-family: var(--font-body, "IBM Plex Sans", system-ui, sans-serif); }
 svg.ill .ill-bg { fill: var(--surface, #ffffff); }
@@ -39,7 +39,7 @@ svg.ill .ill-label { fill: var(--fg-muted, #4a6670); font: 12px var(--font-label
 <rect class="ill-node ill-node--key" x="275" y="42" width="170" height="40" rx="6"/>
 <text class="ill-text" x="360" y="67">GitHub</text>
 <rect class="ill-node" x="510" y="42" width="170" height="40" rx="6"/>
-<text class="ill-text" x="595" y="67">Vertex AI</text>
+<text class="ill-text" x="595" y="67">Vertex AI (paused)</text>
 <rect class="ill-tailnet" x="10" y="132" width="700" height="376" rx="12"/>
 <text class="ill-zone-label" x="360" y="492" text-anchor="middle">Tailscale tailnet</text>
 <rect class="ill-zone" x="30" y="196" width="250" height="188" rx="10"/>
@@ -77,11 +77,11 @@ svg.ill .ill-label { fill: var(--fg-muted, #4a6670); font: 12px var(--font-label
 <text class="ill-label" x="490" y="140" text-anchor="start">checks</text>
 <path class="ill-edge" d="M268,284 L458,284" marker-end="url(#lcs-arrow)"/>
 <text class="ill-label" x="363" y="276" text-anchor="middle">MCP</text>
-<path class="ill-edge" d="M254,342 L458,342" marker-end="url(#lcs-arrow)"/>
+<path class="ill-edge ill-edge--soft" d="M254,342 L458,342" marker-end="url(#lcs-arrow)"/>
 <text class="ill-label" x="363" y="334" text-anchor="middle">cloud-code</text>
 <path class="ill-edge" d="M254,458 L458,458" marker-end="url(#lcs-arrow)"/>
 <text class="ill-label" x="363" y="450" text-anchor="middle">SSH</text>
-<path class="ill-edge" d="M670,342 L698,342 L698,62 L682,62" marker-end="url(#lcs-arrow)"/>
+<path class="ill-edge ill-edge--soft" d="M670,342 L698,342 L698,62 L682,62" marker-end="url(#lcs-arrow)"/>
 <path class="ill-edge" d="M670,222 L684,222 L684,402 L672,402" marker-end="url(#lcs-arrow)"/>
 <text class="ill-label" x="676" y="376" text-anchor="end">deploy</text>
 </svg>

@@ -23,7 +23,7 @@ flowchart LR
   subgraph models ["Models"]
     direction TB
     gpu["Gemma 4, embeddings<br/>(Ollama, server GPU)"]
-    vertex["DeepSeek, GLM, Gemini<br/>(Vertex AI)"]
+    vertex["DeepSeek, GLM, Gemini<br/>(Vertex AI, paused)"]
     claude["Claude<br/>(Anthropic API)"]
   end
   callers --> gw --> models
@@ -37,20 +37,20 @@ Claude Code is the one exception. Run normally, it uses my Claude subscription a
 
 - **Local models** run on [Ollama](https://ollama.com/), on an 8 GB RTX 2070 SUPER. One small model, Gemma 4 E4B, does all the local text and image work. Only one model is loaded at a time, and it gives its memory back after 30 idle minutes.
 - **Embeddings** have a second Ollama on the same card, so an embedding never pushes the main model out of memory.
-- **Cloud models** are DeepSeek V4.1 Flash for coding, with GLM 5.2 on standby, both on Google's Vertex AI, and Claude on Anthropic's own API.
+- **Cloud models** are Claude only for now, on Anthropic's own API, paid by the API credit that comes with my Claude Max plan. DeepSeek V4.1 Flash, GLM 5.2 and Gemini are set up on Google's Vertex AI, but I've paused them as of January 2, 2027.
 
 Models are reached by **alias**, not by name:
 
 | Alias | What answers |
 |---|---|
 | *general, local* | Gemma 4 E4B with a 32k context |
-| `media-classify` | The same Gemma, set up to name media downloads. If the local model fails, Gemini 3.1 Flash Lite on Vertex AI answers. |
+| `media-classify` | The same Gemma, set up to name media downloads. Its fallback, Gemini 3.1 Flash Lite on Vertex AI, is paused. |
 | `video-describe` | The same Gemma, describing stills from a video |
 | `embed` | `nomic-embed-text` |
-| `cloud-manual-coder` | DeepSeek V4.1 Flash, for Claude Code run on my own gateway |
-| `roundhouse-agent` | The same DeepSeek, for Claude Code inside the Roundhouse dev container |
-| `cloud-glm-coder` | GLM 5.2, if I want to switch away from DeepSeek |
-| `hermes` | Claude Haiku 5.5, the assistant's default. More `hermes-` aliases let it switch to Sonnet 5.6, Opus 5.6, GLM or DeepSeek. |
+| `cloud-manual-coder` | DeepSeek V4.1 Flash, for Claude Code run on my own gateway (paused) |
+| `roundhouse-agent` | The same DeepSeek, for Claude Code inside the Roundhouse dev container (paused) |
+| `cloud-glm-coder` | GLM 5.2, if I want to switch away from DeepSeek (paused) |
+| `hermes` | Claude Haiku 5.5, the assistant's default. More `hermes-` aliases let it switch to Sonnet 5.6 or Opus 5.6. |
 
 Two aliases can share a model today and still change separately tomorrow.
 
@@ -112,7 +112,7 @@ It applies nothing by itself. The raw chats are deleted after 30 days, and only 
 
 ## Claude Code
 
-[Claude Code](https://claude.com/claude-code) is how I work on all of this. Most of the time it runs on Anthropic's models, in the desktop app or from my phone. The `cloud-code` command runs the same tool on DeepSeek through the gateway, under its own budgeted key. [Coding stack](/projects/coding-stack/#claude-code) covers both.
+[Claude Code](https://claude.com/claude-code) is how I work on all of this. Most of the time it runs on Anthropic's models, in the desktop app or from my phone. The `cloud-code` command runs the same tool on DeepSeek through the gateway, under its own budgeted key, and is paused along with DeepSeek. [Coding stack](/projects/coding-stack/#claude-code) covers both.
 
 ## Getting in and out
 
@@ -130,7 +130,8 @@ It applies nothing by itself. The raw chats are deleted after 30 days, and only 
 
 - **The local models moved onto the server.** They used to be split between the server's CPU and my PC's graphics card, which only answered while the PC was awake. Now they share a card in the server, which is always on.
 - **The coding agent is gone**, and its models with it. [Coding stack](/projects/coding-stack/#what-i-stopped-using) has the story.
-- **So is the search over my infrastructure repos.** Agents read my docs site as plain Markdown instead.
+- **Vertex AI is paused.** The only cloud models in use are Claude's.
+- **The search over my infrastructure repos is gone too.** Agents read my docs site as plain Markdown instead.
 
 ## What's next
 

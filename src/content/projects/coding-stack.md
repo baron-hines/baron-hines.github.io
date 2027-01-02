@@ -10,7 +10,7 @@ This is how I build things: the home servers' repos, my PC's setup, this site, a
 
 [Local AI stack](/projects/local-ai-stack/) covers the models. This page covers how the work moves.
 
-<img class="illustration" src="coding-stack.svg" alt="Overview of the coding stack: my PC (Claude Code, as the desktop app and in a terminal), an always-on mini PC (the Claude Code hub) and the home server (Forgejo, Kanzo, LiteLLM, Docker stacks, Coder workspaces) on one Tailscale tailnet, with Anthropic, GitHub and Vertex AI in the cloud.">
+<img class="illustration" src="coding-stack.svg" alt="Overview of the coding stack: my PC (Claude Code, as the desktop app and in a terminal), an always-on mini PC (the Claude Code hub) and the home server (Forgejo, Kanzo, LiteLLM, Docker stacks, Coder workspaces) on one Tailscale tailnet, with Anthropic, GitHub and Vertex AI (paused) in the cloud.">
 
 The pieces:
 
@@ -80,7 +80,7 @@ Most of this is for Roundhouse, a compiler written in Rust, where one compile of
 
 ### On other models
 
-Two PowerShell launchers run Claude Code on a model behind my own gateway instead of Anthropic's. Today that's DeepSeek V4.1 Flash on Vertex AI.
+Two PowerShell launchers run Claude Code on a model behind my own gateway instead of Anthropic's. They're set up for DeepSeek V4.1 Flash on Vertex AI, which I've paused as of January 2, 2027. For now, all my coding runs on Anthropic's models.
 
 ```mermaid
 flowchart LR
@@ -89,7 +89,7 @@ flowchart LR
     cc["cloud-code"] --> proxy["schema proxy"]
   end
   mem["Shared memory"] -- "known pitfalls" --> cc
-  proxy --> gw["LiteLLM<br/>cloud-manual-coder"] --> ds["DeepSeek<br/>on Vertex AI"]
+  proxy --> gw["LiteLLM<br/>cloud-manual-coder"] --> ds["DeepSeek<br/>on Vertex AI<br/>(paused)"]
 ```
 
 - **`cloud-code`** starts a session in a new worktree, with a key of its own and a 30-day budget.
