@@ -1,98 +1,137 @@
 ---
 title: Local AI stack
-summary: One LiteLLM gateway in front of every model, local and cloud, with n8n workflows, shared memory in Chroma, a coding agent that turns labelled issues into draft PRs, and Tailscale for getting in and out.
+summary: One LiteLLM gateway in front of every model, local and cloud, with a key and a budget for each caller. Behind it are n8n workflows, a memory the agents share, Hermes as an assistant on Discord, and a weekly report on what my agent chats keep repeating.
 status: active
 featured: true
-tags: [litellm, n8n, chroma, tailscale, deepseek, ollama, agents, claude-code]
+tags: [litellm, ollama, n8n, chroma, hermes, deepseek, claude, agents]
 ---
 
-This is the AI side of my home server, and the project I spend most of my time on right now. Everything runs in Docker on the server, except the models on my GPU PC and the cloud ones. Each piece has its own config in git, and merging to `main` deploys it. [Coding stack](/projects/coding-stack/) covers how that code gets written, checked and deployed.
+This is the AI side of my home setup. Nearly all of it runs in Docker in one virtual machine on the home server, which has the server's graphics card to itself. Each piece has its config in git, and merging to `main` deploys it. [Coding stack](/projects/coding-stack/) covers how that code gets written, checked and deployed.
 
-Everything that talks to a model goes through one gateway. The callers are workflows, a coding agent, and Claude Code. The gateway decides which model actually answers. Callers ask for a role, like "a coder" or "something to name media files", and I can change the model behind that role without touching them.
+My own tools reach their models through one gateway. They ask for a role, like "a coder" or "something to name media files", and the gateway decides which model answers. I can change the model behind a role without touching the tools that use it.
 
 ```mermaid
 flowchart LR
   subgraph callers ["Callers"]
     direction TB
     n8n["n8n workflows"]
-    agent["Coding agent"]
-    ccloud["Claude Code<br/>(GPU PC)"]
+    hermes["Hermes<br/>(assistant)"]
+    ccloud["Claude Code<br/>(cloud-code)"]
+    tools["Small tools"]
   end
   gw["LiteLLM gateway<br/>aliases · keys · budgets"]
   subgraph models ["Models"]
     direction TB
-    cpu["Ollama, server CPU"]
-    gpu["Ollama, GPU PC"]
-    vertex["DeepSeek V4.1 Flash<br/>(Vertex AI)"]
-    gemini["Gemini free tier"]
+    gpu["Gemma 4, embeddings<br/>(Ollama, server GPU)"]
+    vertex["DeepSeek, GLM, Gemini<br/>(Vertex AI)"]
+    claude["Claude<br/>(Anthropic API)"]
   end
   callers --> gw --> models
 ```
 
-Claude Code on my desktop is the one exception: it talks to Anthropic directly.
+Claude Code is the one exception. Run normally, it uses my Claude subscription and talks to Anthropic directly.
 
 ## Models and the gateway
 
 [LiteLLM](https://github.com/BerriAI/litellm) gives everything one OpenAI-compatible endpoint, so any tool that can talk to OpenAI can talk to my models.
 
-- **Local models on [Ollama](https://ollama.com/):** small Gemma models on the server's CPU and on the GPU PC, gpt-oss-20b on the GPU PC for local coding, and `nomic-embed-text` for embeddings.
-- **Cloud models:** **DeepSeek V4.1 Flash** on Google Cloud Vertex AI for cloud coding, and Gemini's free tier for experiments.
+- **Local models** run on [Ollama](https://ollama.com/), on an 8 GB RTX 2070 SUPER. One small model, Gemma 4 E4B, does all the local text and image work. Only one model is loaded at a time, and it gives its memory back after 30 idle minutes.
+- **Embeddings** have a second Ollama on the same card, so an embedding never pushes the main model out of memory.
+- **Cloud models** are DeepSeek V4.1 Flash for coding, with GLM 5.2 on standby, both on Google's Vertex AI, and Claude on Anthropic's own API.
 
 Models are reached by **alias**, not by name:
 
 | Alias | What answers |
 |---|---|
-| *general, local* | A small Gemma model on the server's CPU |
-| *general, GPU* | Gemma with a 128k context on the GPU PC. It falls back to the server's CPU when the PC is asleep. |
-| `media-classify` | The model that names media downloads, on the server's CPU, falling back to the GPU PC |
-| `embed` | `nomic-embed-text`, on a second Ollama on the server so embedding never pushes the naming model out of memory |
-| `coder` | gpt-oss-20b on the GPU PC, the coding agent's local model |
-| `coder-cloud` | DeepSeek V4.1 Flash on Vertex AI, the coding agent's cloud model |
-| `cloud-manual-coder` | The same DeepSeek model, kept as a separate alias for Claude Code run by hand |
+| *general, local* | Gemma 4 E4B with a 32k context |
+| `media-classify` | The same Gemma, set up to name media downloads. If the local model fails, Gemini 3.1 Flash Lite on Vertex AI answers. |
+| `video-describe` | The same Gemma, describing stills from a video |
+| `embed` | `nomic-embed-text` |
+| `cloud-manual-coder` | DeepSeek V4.1 Flash, for Claude Code run on my own gateway |
+| `roundhouse-agent` | The same DeepSeek, for Claude Code inside the Roundhouse dev container |
+| `cloud-glm-coder` | GLM 5.2, if I want to switch away from DeepSeek |
+| `hermes` | Claude Haiku 5.5, the assistant's default. More `hermes-` aliases let it switch to Sonnet 5.6, Opus 5.6, GLM or DeepSeek. |
 
-The two cloud aliases have the same model today. They're separate so either one can change without the other.
+Two aliases can share a model today and still change separately tomorrow.
 
-**Every caller gets its own key.** A key lists the aliases it may use and has a budget that resets every 30 days. When the budget runs out, the gateway refuses that key until the reset, so a runaway loop costs a capped amount. Everything else on Vertex AI is switched off in the gateway's config, so nothing reaches a paid model by accident.
+**Each outside caller gets its own key.** A key lists the aliases it may use and has a budget that resets every 30 days. When the budget runs out, the gateway refuses that key until the reset, so a runaway loop costs a capped amount. On Vertex AI, only the models named in the gateway's config work, so a typo can't reach an expensive one.
 
-**Postgres** is shared by LiteLLM and n8n and dumped nightly. LiteLLM keeps every prompt and reply there, for a later look at what I actually use these models for.
+**Every paid model has a price.** LiteLLM logs the cost of each request, and the budgets and the spend dashboard both read that log. A model with no price would be logged as free and never count against a budget, so CI fails a change that adds one.
 
-## Workflows and memory
+**Prompts are kept for 7 days.** LiteLLM stores each prompt and reply in Postgres, with token-shaped secrets masked. That's how the [weekly report](#learning-from-the-chats) gets to read them.
 
-[n8n](https://n8n.io/) runs the workflows that aren't code:
+## Workflows
 
-- **Media naming.** When a download finishes, a workflow asks `media-classify` for the title, year and season, and a small API moves the file into the right library. Anything it isn't sure about is left for me to check.
-- **The coding agent's messages** to and from Discord (below).
-- **Memory and search tools** for any agent built in n8n, backed by Chroma.
+[n8n](https://n8n.io/) runs the work that's a chain of steps more than a program:
 
-[Chroma](https://www.trychroma.com/) is the vector database behind those tools:
+- **Media naming.** When a download finishes, a workflow asks `media-classify` for the title, year and season, and a small API moves the file into the right library. Anything it isn't sure about waits for me.
+- **The shared memory**, below. Each thing you can do with it is a workflow.
+- **Reading the agent chats**, and the weekly report on them.
+- **Messages.** Deploy results and Grafana alerts go to a Discord channel, through a bot whose mentions can only ever reach me.
 
-- **Shared memory.** Agents get "remember" and "recall" tools, so what one agent learns, another can find later by meaning. Every memory is tagged by where it came from: something I said, something an agent concluded, or something from a web page, email or file. That last kind is fenced off as untrusted whenever it's recalled.
-- **Infrastructure search.** A small service re-indexes my infrastructure repos (docs, configs and scripts, never secrets) within about a minute of a change. A "network lookup" tool answers questions with excerpts that name the repo and file they came from.
-- **Off the network.** Chroma has no login, so only n8n's Docker network and scripts on the server itself can reach it.
+## Shared memory
 
-## The coding agent
+Agents start every session knowing nothing. The shared memory gives them somewhere to keep what they learn: facts, decisions, my preferences, and *pitfalls*, which are known mistakes and what to do instead. It's stored in [Chroma](https://www.trychroma.com/), a vector database, so a search finds a memory by meaning.
 
-To hand a task to the agent, I put a label on a GitHub issue in one of my infrastructure repos. The label picks the local or the cloud model. The agent works in a locked-down sandbox, asks me questions in Discord through n8n, and opens a draft PR. [Coding stack](/projects/coding-stack/#the-coding-agent) covers how it works.
+```mermaid
+flowchart LR
+  cc["cloud-code"] -- "brief" --> w["Memory workflows<br/>in n8n"]
+  cmd["memory command<br/>on my PC"] --> w
+  ag["n8n agents"] --> w
+  w -- "embed" --> gw["LiteLLM"]
+  w --> ch[("Chroma")]
+```
+
+- **A brief before the work starts.** `cloud-code` asks for the pitfalls that apply to its model and this PC, and puts them in the system prompt. The agent doesn't have to think of searching for a mistake it's about to make.
+- **Six actions.** Remember, recall, list, forget, brief, and ask, which answers a question from the memories with the local model and says so when it doesn't know.
+- **Every memory has a level of trust.** It came from me, from an agent, or from outside, like a web page or an email. A memory can't replace one with more trust, and agents treat the outside ones as quotes, never as instructions.
+- **The starting set is in git.** I review the first pitfalls and facts like any other change, and each one names the file it came from.
+
+**Flashback** does the same for commands. I can ask "how did I restart n8n last time" and get the command that was run, by me or by an agent. It records commands and never their output, and it redacts secrets before storing anything. Its key only works for local models, so my shell history never leaves the house.
+
+## Hermes, the assistant
+
+[Hermes Agent](https://hermesagent.com/docs/) is an open-source assistant from Nous Research, with its own memory, skills and scheduled jobs. I talk to it in a Discord channel or on its web page. It runs in a container of its own on a small always-on mini PC.
+
+- **Its models come from the gateway**, on its own key and budget. It can look up how much of that budget is left, and it checks before a long or expensive job.
+- **It can read my dashboards.** Grafana's MCP server lets it search the metrics, logs and alerts. The access is read-only.
+- **It can't reach the rest.** It runs commands inside its own container, with no SSH keys and no control over Docker.
+
+I tried five models on the same five tasks: write and run a script, remember a fact, make a skill, schedule a job, and answer questions from a file. All five passed everything, so the cheapest won. Claude Haiku 5.5 did the set for about a cent, and Opus 5.6 for 47 cents.
+
+## Learning from the chats
+
+Every week, a report tells me what my conversations with agents keep repeating. It covers the Claude Code sessions, from my PC and the always-on hub, and everything that goes through the gateway.
+
+1. A private service on the server collects the chats and redacts them before storing them.
+2. Each night, the local model summarizes the new sessions.
+3. On Sundays it looks across the week for things worth changing, such as a rule I keep repeating, a command that keeps failing, or steps that should be a skill.
+4. I accept, reject or snooze each suggestion on a small web page that shows the sessions behind it.
+
+It applies nothing by itself. The raw chats are deleted after 30 days, and only the summaries and suggestions stay.
 
 ## Claude Code
 
-On my desktop, [Claude Code](https://claude.com/claude-code) is the main way I work: on these repos, on this site, and on the plans behind them. It follows the same attribution rule as the coding agent: every commit and PR says which model wrote it.
-
-On the GPU PC there's a second setup. A `cloud-code` command runs Claude Code against the gateway's `cloud-manual-coder` alias instead of Anthropic's API. That's DeepSeek doing the work through Claude Code's tools, under its own budgeted key.
+[Claude Code](https://claude.com/claude-code) is how I work on all of this. Most of the time it runs on Anthropic's models, in the desktop app or from my phone. The `cloud-code` command runs the same tool on DeepSeek through the gateway, under its own budgeted key. [Coding stack](/projects/coding-stack/#claude-code) covers both.
 
 ## Getting in and out
 
-- **[Tailscale](https://tailscale.com/)** is how I reach the server from my phone and laptop, for SSH and for the n8n editor over HTTPS. Neither is open to the internet.
-- **Tailscale Funnel** publishes only what has to be public: n8n's production webhook path, and the GitHub webhooks for the coding agent and for repo syncing, which turn away anything without GitHub's signature. The editor and test webhooks stay on a tailnet-only port.
-- **The tailnet policy is code.** It lives in its own repo, and CI tests every change on the PR and applies it on merge. CI signs in to Tailscale with GitHub's OIDC identity, so no Tailscale secret is stored anywhere.
-- **A Discord bot** keeps one outbound connection, so nothing is exposed for it. It starts a thread per job, and its mentions can only ever reach me.
+- **[Tailscale](https://tailscale.com/)** is how I reach all of it away from home. The n8n editor, the gateway and the assistant's page are open only to my own network and my own devices.
+- **Two public paths.** Tailscale Funnel publishes n8n's production webhooks and the GitHub webhook that starts CI, and nothing else. The memory's webhook refuses calls that arrive that way, even with the right token.
+- **Chroma stays hidden.** It has no login, so only n8n's Docker network and the machine it runs on can reach it.
 
-## Keeping it running
+## Watching it
 
-- **CI and deploys:** a self-hosted Forgejo mirrors the repos and runs their checks. A merge deploys only if every check passed, one deploy at a time, and results show on the GitHub PR.
-- **Dashboards:** Prometheus and Grafana show requests per model, spend per day, each key's budget, and how many agent jobs are running or waiting on me.
+- **One Grafana for every machine.** It shows requests per model, spend per day, each key's budget, and how fast the local models answer.
+- **A metrics proxy in front of each Ollama.** Ollama only reports its speed inside each reply, so a small proxy passes requests through and records those numbers.
+- **Logs in one place.** Loki keeps the servers' logs for 30 days, searchable from Grafana.
+
+## What changed since November
+
+- **The local models moved onto the server.** They used to be split between the server's CPU and my PC's graphics card, which only answered while the PC was awake. Now they share a card in the server, which is always on.
+- **The coding agent is gone**, and its models with it. [Coding stack](/projects/coding-stack/#what-i-stopped-using) has the story.
+- **So is the search over my infrastructure repos.** Agents read my docs site as plain Markdown instead.
 
 ## What's next
 
-- Claude Code opening its PRs as its own GitHub bot, the way the coding agent does, so my approvals mean something on those too.
-- Looking through the stored prompts to see which tasks the local models handle well enough and which need the cloud.
+A hard monthly limit on all paid models together. Today each key has its own budget, and the limit on the whole Google project is only an email. With the switch in place, reaching the cap turns the paid models off until I turn them back on, and the local ones keep working.
